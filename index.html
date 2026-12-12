@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f3d2e">
+<title>Hikmətin Bərbəri Domino</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b2e22;color:#f4efe0;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 30%,#1c6b4d 0%,#0f3d2e 60%,#0a2a20 100%) fixed}
+[hidden]{display:none!important}
+section{height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+h1{margin:6px 0 2px;font-size:26px;text-align:center;letter-spacing:.3px}
+.sub{text-align:center;opacity:.75;font-size:14px;margin-bottom:18px}
+input,button{font:inherit;border-radius:12px;border:0}
+input{width:100%;padding:13px 14px;background:#12251d;color:#fff;border:1px solid #2f6b52;font-size:17px}
+button{padding:13px 16px;background:#e8b94a;color:#2a1d00;font-weight:700;font-size:16px;cursor:pointer}
+button.sec{background:#1d4a39;color:#f4efe0;border:1px solid #2f6b52}
+button.big{width:100%}
+button:disabled{opacity:.45}
+button:active{transform:scale(.98)}
+.card{background:rgba(0,0,0,.28);border:1px solid #2f6b52;border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.lbl{font-size:13px;opacity:.75;margin:0 0 6px}
+.seg button{background:#1d4a39;color:#f4efe0;border:1px solid #2f6b52;padding:11px 0}
+.seg button.on{background:#e8b94a;color:#2a1d00}
+.pin{font-size:46px;font-weight:800;letter-spacing:10px;text-align:center;color:#e8b94a;margin:4px 0}
+.plist{display:flex;flex-direction:column;gap:6px}
+.pl{display:flex;align-items:center;gap:8px;padding:9px 12px;background:rgba(0,0,0,.25);border-radius:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:#4ade80}.dot.off{background:#888}
+.pl .host{margin-left:auto;font-size:12px;color:#e8b94a}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.top .sp{flex:1}
+.ib{width:46px;height:42px;padding:0;font-size:20px;position:relative}
+.ib.on{background:#4ade80}
+.badge{position:absolute;top:-5px;right:-5px;background:#ef4444;color:#fff;border-radius:10px;font-size:11px;min-width:18px;padding:1px 5px}
+/* oyun */
+#scorebar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
+#scorebar span{background:rgba(0,0,0,.32);padding:5px 10px;border-radius:10px}
+#scorebar span.me{outline:2px solid #e8b94a}
+#opps{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.opp{flex:1;max-width:140px;background:rgba(0,0,0,.28);border:2px solid transparent;border-radius:12px;padding:6px 8px;text-align:center;font-size:13px}
+.opp.turn{border-color:#e8b94a;box-shadow:0 0 12px #e8b94a88}
+.opp .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp .tg{font-size:11px;opacity:.7}
+.mini{display:flex;gap:2px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+.mini i{width:8px;height:15px;background:#d8cfae;border-radius:2px;display:block}
+#board{flex:1;min-height:0;overflow:auto;background:rgba(0,0,0,.2);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:2px;--s:25px}
+#ends{text-align:center;font-size:13px;opacity:.85;margin:5px 0 0}
+#status{text-align:center;font-weight:700;min-height:22px;margin:7px 0 4px}
+#status.mine{color:#e8b94a}
+#actions{display:flex;gap:8px;justify-content:center;min-height:46px;margin-bottom:6px}
+#hand{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding-bottom:4px;--s:36px}
+.tile{display:flex;background:#f7f1e1;border-radius:6px;box-shadow:0 2px 0 #b9ad88,0 3px 5px #0007;flex:none}
+.tile.v{flex-direction:column}
+.tile .h{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:var(--s);height:var(--s);padding:calc(var(--s)*.12)}
+.tile .h b{width:calc(var(--s)*.2);height:calc(var(--s)*.2);border-radius:50%;background:#1d1d1d;place-self:center}
+.tile.v .h:first-child{border-bottom:1.5px solid #b9ad88}
+.tile.hz .h:first-child{border-right:1.5px solid #b9ad88}
+#hand .tile{opacity:.5;transition:transform .12s}
+#hand .tile.ok{opacity:1;cursor:pointer;box-shadow:0 2px 0 #b9ad88,0 0 0 2px #e8b94a,0 3px 8px #0009}
+#hand .tile.sel{transform:translateY(-12px)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{background:#14382b;border:1px solid #2f6b52;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:90dvh;overflow:auto;text-align:center}
+.modal h2{margin:0 0 6px}
+.rh{display:flex;align-items:center;gap:8px;margin:8px 0;justify-content:center;flex-wrap:wrap;font-size:14px}
+.rh .tile{--s:15px}
+.rh .tile .h{padding:1px}
+.big-n{font-size:40px;font-weight:800;color:#e8b94a}
+/* çat */
+#chat{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#0f2e23;border-top:2px solid #2f6b52;border-radius:18px 18px 0 0;height:55dvh;display:flex;flex-direction:column;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.msg{background:rgba(255,255,255,.08);border-radius:12px;padding:7px 10px;max-width:85%;font-size:15px;word-break:break-word}
+.msg.me{align-self:flex-end;background:#2f6b52}
+.msg b{display:block;font-size:11px;opacity:.7}
+#toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;z-index:40;font-size:14px;max-width:92%;text-align:center}
+.quick{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
+.quick button{flex:none;padding:7px 12px;font-size:14px;background:#1d4a39;color:#f4efe0;border:1px solid #2f6b52;font-weight:500}
+</style>
+</head>
+<body>
+
+<section id="home" hidden>
+  <h1>🁣 Hikmətin Bərbəri</h1>
+  <div class="sub">Azərbaycan dominosu · 101 · Onlayn</div>
+  <div class="card">
+    <p class="lbl">Adın</p>
+    <input id="nameIn" maxlength="18" placeholder="Adını yaz" autocomplete="off">
+  </div>
+  <div class="card">
+    <p class="lbl">Yeni masa aç (neçə nəfərlik?)</p>
+    <div class="row seg" id="maxSeg">
+      <button data-n="2">2 nəfər</button><button data-n="3">3 nəfər</button><button data-n="4" class="on">4 nəfər (2-2)</button>
+    </div>
+    <button class="big" id="createBtn" style="margin-top:10px">Masa aç</button>
+  </div>
+  <div class="card">
+    <p class="lbl">Dostun masasına qoşul</p>
+    <div class="row"><input id="pinIn" inputmode="numeric" maxlength="4" placeholder="4 rəqəmli PİN"><button id="joinBtn" style="flex:0 0 110px">Qoşul</button></div>
+  </div>
+  <div id="conn" class="sub" style="margin-top:auto">Qoşulur…</div>
+</section>
+
+<section id="lobby" hidden>
+  <div class="top">
+    <button class="sec" id="leaveL" style="padding:10px 14px">← Çıx</button>
+    <span class="sp"></span>
+    <button class="ib sec" id="micL">🎤</button>
+    <button class="ib sec" id="chatL">💬<span class="badge" hidden></span></button>
+  </div>
+  <div class="card">
+    <p class="lbl" style="text-align:center">Masanın PİN-i</p>
+    <div class="pin" id="pinShow"></div>
+    <button class="sec big" id="shareBtn">📤 Dostlara göndər</button>
+  </div>
+  <div class="card">
+    <p class="lbl" id="plCount"></p>
+    <div class="plist" id="plist"></div>
+  </div>
+  <div id="lobbyMsg" class="sub"></div>
+  <button class="big" id="startBtn" style="margin-top:auto">Oyunu başlat</button>
+</section>
+
+<section id="game" hidden>
+  <div class="top">
+    <button class="sec" id="leaveG" style="padding:10px 12px;font-size:14px">← Çıx</button>
+    <div id="scorebar" style="flex:1;margin:0"></div>
+    <button class="ib sec" id="micG">🎤</button>
+    <button class="ib sec" id="chatG">💬<span class="badge" hidden></span></button>
+  </div>
+  <div id="opps"></div>
+  <div id="board"></div>
+  <div id="ends"></div>
+  <div id="status"></div>
+  <div id="actions"></div>
+  <div id="hand"></div>
+</section>
+
+<div id="chat" hidden>
+  <div class="top" style="margin-bottom:6px"><b>Masa söhbəti</b><span class="sp"></span><button class="sec" id="chatClose" style="padding:6px 12px">Bağla</button></div>
+  <div id="msgs"></div>
+  <div class="quick" id="quick"></div>
+  <div class="row"><input id="chatIn" maxlength="200" placeholder="Yaz…" autocomplete="off"><button id="chatSend" style="flex:0 0 80px">Göndər</button></div>
+</div>
+<div id="overlay" class="overlay" hidden></div>
+<div id="toast" hidden></div>
+<div id="audios" hidden></div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const S = { ws: null, me: null, myName: '', room: null, g: null, seat: null, chat: [], unread: 0, maxSel: 4, sel: null, lastEv: 0, wasMyTurn: false };
+
+// ---------- Əsas ----------
+let token = localStorage.getItem('dx_token');
+if (!token) { token = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('dx_token', token); }
+$('nameIn').value = localStorage.getItem('dx_name') || '';
+
+function show(id) { for (const s of ['home', 'lobby', 'game']) $(s).hidden = s !== id; }
+function toast(text, ms = 2600) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const send = (o) => { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(o)); };
+
+function connect() {
+  const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  S.ws = ws;
+  ws.onopen = () => { send({ t: 'hello', token, name: $('nameIn').value }); $('conn').textContent = ''; };
+  ws.onclose = () => { if (S.ws === ws) { $('conn').textContent = 'Bağlantı qopdu, yenidən qoşulur…'; setTimeout(connect, 1500); } };
+  ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } onMsg(m); };
+}
+
+function onMsg(m) {
+  switch (m.t) {
+    case 'hi': S.me = m.id; S.myName = m.name; if (!S.room) { show('home'); } break;
+    case 'room': S.room = m; if (!m.started) S.g = null; renderRoom(); break;
+    case 'state': S.g = m; S.seat = m.seat; renderGame(); break;
+    case 'chatlog': S.chat = m.log; renderChat(); break;
+    case 'chat': S.chat.push(m); renderChat(); if ($('chat').hidden && m.id !== S.me) { S.unread++; badge(); } break;
+    case 'notice': toast(m.text, 4000); break;
+    case 'error': toast(m.text); break;
+    case 'left': S.room = null; S.g = null; S.chat = []; closeAllPeers(); $('overlay').hidden = true; show('home'); break;
+    case 'peer-reset': resetPeer(m.id); break;
+    case 'sig': onSig(m.from, m.data); break;
+  }
+}
+
+// ---------- Ev ----------
+document.querySelectorAll('#maxSeg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#maxSeg button').forEach(x => x.classList.remove('on')); b.classList.add('on'); S.maxSel = +b.dataset.n;
+});
+function saveName() { const n = $('nameIn').value.trim(); localStorage.setItem('dx_name', n); if (!S.room) send({ t: 'rename', name: n }); }
+$('createBtn').onclick = () => { if (!$('nameIn').value.trim()) { toast('Əvvəl adını yaz'); return; } saveName(); send({ t: 'create', max: S.maxSel }); };
+$('joinBtn').onclick = () => { if (!$('nameIn').value.trim()) { toast('Əvvəl adını yaz'); return; } saveName(); send({ t: 'join', pin: $('pinIn').value.trim() }); };
+$('pinIn').oninput = () => { $('pinIn').value = $('pinIn').value.replace(/\D/g, '').slice(0, 4); };
+const leave = () => { if (confirm('Masadan çıxırsan?')) send({ t: 'leave' }); };
+$('leaveL').onclick = leave; $('leaveG').onclick = leave;
+
+// ---------- Otaq ----------
+function renderRoom() {
+  const r = S.room; if (!r) return;
+  if (r.started) { if (S.g) { show('game'); renderGame(); } }
+  else {
+    $('overlay').hidden = true;
+    show('lobby');
+    $('pinShow').textContent = r.pin;
+    $('plCount').textContent = `Masadakılar (${r.players.length}/${r.max})`;
+    $('plist').innerHTML = r.players.map(p => `<div class="pl"><span class="dot ${p.online ? '' : 'off'}"></span>${esc(p.name)}${p.id === S.me ? ' (sən)' : ''}${p.id === r.host ? '<span class="host">masa sahibi</span>' : ''}</div>`).join('');
+    const isHost = r.host === S.me;
+    $('startBtn').hidden = !isHost;
+    $('startBtn').disabled = r.players.length < 2;
+    $('lobbyMsg').textContent = isHost ? (r.players.length < 2 ? 'Dostlarını gözlə… PİN-i göndər' : `${r.players.length} nəfərlə başlaya bilərsən`) : 'Masa sahibinin oyunu başlatmasını gözləyirik…';
+  }
+  syncPeers();
+}
+$('startBtn').onclick = () => send({ t: 'start' });
+$('shareBtn').onclick = async () => {
+  const url = `${location.origin}/?pin=${S.room.pin}`;
+  const text = `Dominoya gəl! PİN: ${S.room.pin}\n${url}`;
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (_) { return; }
+  try { await navigator.clipboard.writeText(text); toast('Kopyalandı'); } catch (_) { toast('PİN: ' + S.room.pin); }
+};
+
+// ---------- Daşlar ----------
+const PIPS = { 0: [], 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+const half = (v) => `<i class="h">${PIPS[v].map(c => `<b style="grid-area:${Math.ceil(c / 3)}/${(c - 1) % 3 + 1}"></b>`).join('')}</i>`;
+const tileHtml = (a, b, cls, extra = '') => `<div class="tile ${cls}" ${extra}>${half(a)}${half(b)}</div>`;
+
+// ---------- Oyun ----------
+const unitOfSeat = (s, n) => n === 4 ? s % 2 : s;
+function nameOfSeat(seat) { const p = S.room && S.room.players.find(x => x.seat === seat); return p ? p.name : '?'; }
+
+function renderGame() {
+  const g = S.g, r = S.room; if (!g || !r) return;
+  show('game');
+  const n = g.n, my = S.seat;
+  // xal paneli
+  let sb = '';
+  if (n === 4) sb = `<span class="${''}">Biz <b>${g.scores[g.myUnit]}</b></span><span>Onlar <b>${g.scores[1 - g.myUnit]}</b></span>`;
+  else sb = g.scores.map((v, u) => `<span class="${u === g.myUnit ? 'me' : ''}">${esc(nameOfSeat(u))} <b>${v}</b></span>`).join('');
+  $('scorebar').innerHTML = sb + `<span>/${g.target}</span>`;
+  // rəqiblər
+  let opps = '';
+  for (let k = 1; k < n; k++) {
+    const seat = (my + k) % n;
+    const partner = n === 4 && k === 2;
+    const online = (r.players.find(x => x.seat === seat) || {}).online;
+    opps += `<div class="opp ${g.turn === seat && g.phase === 'play' ? 'turn' : ''}"><div class="nm">${esc(nameOfSeat(seat))}${online === false ? ' ⚠️' : ''}</div><div class="tg">${partner ? 'tərəfdaş' : (n === 4 ? 'rəqib' : '')}&nbsp;</div><div class="mini">${'<i></i>'.repeat(g.counts[seat])}</div></div>`;
+  }
+  $('opps').innerHTML = opps;
+  // lövhə
+  const size = g.chain.length > 22 ? 20 : g.chain.length > 14 ? 23 : 26;
+  $('board').style.setProperty('--s', size + 'px');
+  $('board').innerHTML = g.chain.length ? g.chain.map(c => c.l === c.r ? tileHtml(c.l, c.r, 'v') : tileHtml(c.l, c.r, 'hz')).join('') : '<span style="opacity:.6">Masa boşdur</span>';
+  $('ends').textContent = g.ends ? `Uclar: ${g.ends[0]} · ${g.ends[1]}  |  Bazar: ${g.bazar}` : (g.bazar ? `Bazar: ${g.bazar}` : '');
+  // status
+  const myTurn = g.phase === 'play' && g.turn === my;
+  const st = $('status');
+  st.className = myTurn ? 'mine' : '';
+  if (g.phase === 'play') st.textContent = myTurn ? (g.moves.length ? 'Sənin növbən' : (g.canDraw ? 'Gedişin yoxdur — bazardan götür' : '')) : `${nameOfSeat(g.turn)} oynayır…`;
+  else st.textContent = '';
+  if (myTurn && !S.wasMyTurn && navigator.vibrate) navigator.vibrate(70);
+  S.wasMyTurn = myTurn;
+  // son hadisə
+  const ev = g.lastEvent;
+  if (ev && ev.n !== S.lastEv) {
+    S.lastEv = ev.n;
+    if (ev.seat !== my) { if (ev.type === 'draw') toast(`${nameOfSeat(ev.seat)} bazardan götürdü`, 1600); if (ev.type === 'pass') toast(`${nameOfSeat(ev.seat)} keçdi`, 1600); }
+    else if (ev.type === 'pass') toast('Gedişin yox idi, keçdin', 1800);
+  }
+  // əl
+  const hand = g.hand.map((t, i) => ({ t, i })).sort((a, b) => (b.t[0] + b.t[1]) - (a.t[0] + a.t[1]));
+  const mv = {}; g.moves.forEach(m => mv[m.i] = m.sides);
+  $('hand').innerHTML = hand.map(h => tileHtml(h.t[0], h.t[1], 'v' + (mv[h.i] ? ' ok' : '') + (S.sel === h.i ? ' sel' : ''), `data-i="${h.i}"`)).join('');
+  $('hand').querySelectorAll('.tile').forEach(el => el.onclick = () => tapTile(+el.dataset.i));
+  if (S.sel != null && !mv[S.sel]) S.sel = null;
+  renderActions();
+  renderOverlay();
+}
+
+function renderActions() {
+  const g = S.g, a = $('actions'); a.innerHTML = '';
+  if (g.phase !== 'play') return;
+  if (g.canDraw) { const b = document.createElement('button'); b.textContent = `Bazardan götür (${g.bazar})`; b.onclick = () => send({ t: 'draw' }); a.appendChild(b); }
+  if (S.sel != null) {
+    const sides = (g.moves.find(m => m.i === S.sel) || { sides: [] }).sides;
+    if (sides.length > 1) {
+      const l = document.createElement('button'); l.textContent = `◀ Sola (${g.ends[0]})`; l.onclick = () => doPlay(S.sel, 'l');
+      const r = document.createElement('button'); r.textContent = `Sağa (${g.ends[1]}) ▶`; r.onclick = () => doPlay(S.sel, 'r');
+      a.appendChild(l); a.appendChild(r);
+    }
+  }
+}
+
+function tapTile(i) {
+  const g = S.g; if (!g || g.phase !== 'play') return;
+  const m = g.moves.find(x => x.i === i);
+  if (!m) { if (g.turn !== S.seat) toast('Hələ sənin növbən deyil', 1200); return; }
+  if (m.sides.length === 1) doPlay(i, m.sides[0]);
+  else { S.sel = (S.sel === i ? null : i); renderGame(); }
+}
+function doPlay(i, side) { S.sel = null; send({ t: 'play', i, side }); }
+
+function renderOverlay() {
+  const g = S.g, o = $('overlay');
+  if (g.phase === 'play' || !g.result) { o.hidden = true; return; }
+  const r = g.result, n = g.n;
+  const winName = r.winUnit == null ? null : (n === 4 ? (r.winUnit === g.myUnit ? 'Biz' : 'Onlar') : nameOfSeat(r.winUnit));
+  let title = r.winUnit == null ? 'Bərabərlik' : `${winName} ${n === 4 ? 'qazandı' : 'qazandı'}`;
+  if (g.phase === 'over') title = (n === 4 ? (g.winnerUnit === g.myUnit ? '🏆 Biz qalib gəldik!' : 'Onlar qalib gəldi') : `🏆 ${nameOfSeat(g.winnerUnit)} qalib oldu!`);
+  const kindTxt = r.kind === 'domino' ? 'Domino!' : 'Balıq (heç kim oynaya bilmir)';
+  const hands = r.hands.map((h, s) => `<div class="rh"><b>${esc(nameOfSeat(s))}:</b>${h.length ? h.map(t => tileHtml(t[0], t[1], 'hz')).join('') : '—'}</div>`).join('');
+  const scores = n === 4 ? `Biz ${g.scores[g.myUnit]} — Onlar ${g.scores[1 - g.myUnit]}` : g.scores.map((v, u) => `${esc(nameOfSeat(u))} ${v}`).join(' · ');
+  const isHost = S.room.host === S.me;
+  let foot;
+  if (g.phase === 'over') foot = isHost ? '<button class="big" id="againBtn">Yenidən oyna</button>' : '<div class="sub">Masa sahibinin yeni oyunu başlatmasını gözləyirik…</div>';
+  else foot = '<div class="sub" style="margin:8px 0 0">Növbəti raund bir neçə saniyəyə başlayır…</div>';
+  o.innerHTML = `<div class="modal"><h2>${title}</h2><div style="opacity:.8">${kindTxt}</div>${r.winUnit != null ? `<div class="big-n">+${r.points}</div>` : ''}<div style="margin:6px 0 10px">${scores} <span style="opacity:.6">(hədəf ${g.target})</span></div>${hands}${foot}${g.phase === 'over' ? '<button class="sec big" id="exitBtn" style="margin-top:8px">Masadan çıx</button>' : ''}</div>`;
+  o.hidden = false;
+  if ($('againBtn')) $('againBtn').onclick = () => send({ t: 'start' });
+  if ($('exitBtn')) $('exitBtn').onclick = () => send({ t: 'leave' });
+}
+
+// ---------- Çat ----------
+const QUICK = ['Salam 👋', 'Əla gediş!', 'Tez ol 😄', 'Bir də oynayaq', 'Heç nə yoxdur 😅', 'Sağ ol'];
+$('quick').innerHTML = QUICK.map(q => `<button>${q}</button>`).join('');
+$('quick').querySelectorAll('button').forEach((b, i) => b.onclick = () => send({ t: 'chat', text: QUICK[i] }));
+function openChat() { $('chat').hidden = false; S.unread = 0; badge(); renderChat(); }
+$('chatL').onclick = openChat; $('chatG').onclick = openChat;
+$('chatClose').onclick = () => { $('chat').hidden = true; };
+function badge() { document.querySelectorAll('.badge').forEach(b => { b.hidden = !S.unread; b.textContent = S.unread; }); }
+function renderChat() {
+  $('msgs').innerHTML = S.chat.map(m => `<div class="msg ${m.id === S.me ? 'me' : ''}"><b>${esc(m.from)}</b>${esc(m.text)}</div>`).join('');
+  $('msgs').scrollTop = 1e9;
+}
+function sendChat() { const v = $('chatIn').value.trim(); if (!v) return; send({ t: 'chat', text: v }); $('chatIn').value = ''; }
+$('chatSend').onclick = sendChat;
+$('chatIn').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
+
+// ---------- Səs (WebRTC, birbaşa oyunçular arasında) ----------
+const peers = new Map(); // id -> {pc, sid, pend:[], audio}
+let micStream = null, micOn = false;
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+const initiator = (id) => S.me < id;
+
+function makePeer(id, sid) {
+  closePeer(id);
+  const pc = new RTCPeerConnection(ICE);
+  const p = { pc, sid, pend: [], audio: null, tr: pc.addTransceiver('audio', { direction: 'sendrecv' }) };
+  peers.set(id, p);
+  if (micStream && micOn) p.tr.sender.replaceTrack(micStream.getAudioTracks()[0]).catch(() => {});
+  pc.onicecandidate = (e) => { if (e.candidate) send({ t: 'sig', to: id, data: { sid: p.sid, cand: e.candidate } }); };
+  pc.ontrack = (e) => {
+    if (!p.audio) { p.audio = document.createElement('audio'); p.audio.autoplay = true; p.audio.playsInline = true; $('audios').appendChild(p.audio); }
+    p.audio.srcObject = e.streams[0] || new MediaStream([e.track]);
+    p.audio.play().catch(() => {});
+  };
+  return p;
+}
+function closePeer(id) {
+  const p = peers.get(id); if (!p) return;
+  try { p.pc.close(); } catch (_) {}
+  if (p.audio) p.audio.remove();
+  peers.delete(id);
+}
+function closeAllPeers() { [...peers.keys()].forEach(closePeer); }
+async function callPeer(id) {
+  const sid = Math.random().toString(36).slice(2);
+  const p = makePeer(id, sid);
+  try {
+    const offer = await p.pc.createOffer();
+    await p.pc.setLocalDescription(offer);
+    send({ t: 'sig', to: id, data: { sid, sdp: p.pc.localDescription } });
+  } catch (_) {}
+}
+function resetPeer(id) { closePeer(id); if (S.room && initiator(id)) setTimeout(() => callPeer(id), 600); }
+function syncPeers() {
+  if (!S.room || !S.me || typeof RTCPeerConnection === 'undefined') return;
+  const ids = S.room.players.filter(p => p.id !== S.me && p.online).map(p => p.id);
+  for (const id of [...peers.keys()]) if (!S.room.players.some(p => p.id === id)) closePeer(id);
+  for (const id of ids) if (!peers.has(id) && initiator(id)) callPeer(id);
+}
+async function onSig(from, d) {
+  if (!d) return;
+  if (d.sdp && d.sdp.type === 'offer') {
+    const p = makePeer(from, d.sid);
+    try {
+      await p.pc.setRemoteDescription(d.sdp);
+      for (const c of p.pend.splice(0)) await p.pc.addIceCandidate(c).catch(() => {});
+      const ans = await p.pc.createAnswer();
+      await p.pc.setLocalDescription(ans);
+      send({ t: 'sig', to: from, data: { sid: d.sid, sdp: p.pc.localDescription } });
+    } catch (_) {}
+    return;
+  }
+  const p = peers.get(from);
+  if (!p || p.sid !== d.sid) return;
+  if (d.sdp && d.sdp.type === 'answer') {
+    try { await p.pc.setRemoteDescription(d.sdp); for (const c of p.pend.splice(0)) await p.pc.addIceCandidate(c).catch(() => {}); } catch (_) {}
+  } else if (d.cand) {
+    if (p.pc.remoteDescription) p.pc.addIceCandidate(d.cand).catch(() => {}); else p.pend.push(d.cand);
+  }
+}
+async function toggleMic() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Səs üçün sayt https:// ilə açılmalıdır', 4000); return; }
+  if (!micStream) {
+    try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (_) { toast('Mikrofona icazə verilmədi', 3500); return; }
+  }
+  micOn = !micOn;
+  micStream.getAudioTracks().forEach(t => t.enabled = micOn);
+  for (const p of peers.values()) p.tr.sender.replaceTrack(micOn ? micStream.getAudioTracks()[0] : null).catch(() => {});
+  document.querySelectorAll('#micL,#micG').forEach(b => { b.classList.toggle('on', micOn); b.textContent = micOn ? '🎙️' : '🎤'; });
+  toast(micOn ? 'Mikrofon açıqdır — danış' : 'Mikrofon söndürüldü', 1500);
+  document.querySelectorAll('audio').forEach(a => a.play().catch(() => {}));
+}
+$('micL').onclick = toggleMic; $('micG').onclick = toggleMic;
+
+// ---------- Başlanğıc ----------
+const qpin = new URLSearchParams(location.search).get('pin');
+if (qpin) $('pinIn').value = qpin.replace(/\D/g, '').slice(0, 4);
+show('home');
+connect();
+</script>
+</body>
+</html>
